@@ -1,0 +1,86 @@
+@model IEnumerable<SuiviProPlus.Models.Entities.Budget>
+@{
+    ViewData["Title"] = "Budgets";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-slate-800">Budgets Entreprise</h2>
+    <button onclick="document.getElementById('createModal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        <i class="fas fa-plus mr-2"></i> Allouer un Budget
+    </button>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    @foreach (var item in Model)
+    {
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <div class="flex justify-between items-start mb-4">
+                 <div>
+                    <h3 class="text-xl font-bold text-slate-800">@item.Libelle</h3>
+                    <p class="text-sm text-slate-500">Service: @(item.Service?.Nom ?? "Aucun")</p>
+                 </div>
+                 <span class="px-2 py-1 bg-blue-50 text-blue-600 text-xs rounded font-bold">@item.PourcentageConso().ToString("F0")%</span>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 mb-4">
+                <div class="bg-blue-600 h-2.5 rounded-full" style="width: @(Math.Min(item.PourcentageConso(), 100))%"></div>
+            </div>
+
+            <div class="flex justify-between text-sm">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase">Consommé</p>
+                    <p class="font-bold text-red-600">@item.MontantConsomme.ToString("C2")</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-400 uppercase">Restant</p>
+                    <p class="font-bold text-green-600">@item.Reste().ToString("C2")</p>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400 flex justify-between">
+                <span>Du: @item.DateDebut.ToShortDateString()</span>
+                <span>Au: @item.DateFin.ToShortDateString()</span>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div id="createModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Allouer un Budget</h3>
+            <button onclick="document.getElementById('createModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form asp-action="Create" method="post" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Libellé</label>
+                <input type="text" name="Libelle" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+            </div>
+             <div>
+                <label class="block text-sm font-medium text-gray-700">Montant Prévu</label>
+                <input type="number" step="0.01" name="MontantPrevu" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Service</label>
+                <select name="ServiceId" asp-items="ViewBag.Services" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"></select>
+            </div>
+             <div class="grid grid-cols-2 gap-4">
+                <div>
+                   <label class="block text-sm font-medium text-gray-700">Début</label>
+                   <input type="date" name="DateDebut" value="@DateTime.Now.ToString("yyyy-MM-dd")" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+                </div>
+                <div>
+                   <label class="block text-sm font-medium text-gray-700">Fin</label>
+                   <input type="date" name="DateFin" value="@DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd")" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+                </div>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Créer</button>
+            </div>
+        </form>
+    </div>
+</div>

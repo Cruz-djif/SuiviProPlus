@@ -1,0 +1,112 @@
+@model IEnumerable<SuiviProPlus.Models.Entities.Depense>
+@{
+    ViewData["Title"] = "Dépenses Entreprise";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-slate-800">Dépenses Entreprise</h2>
+    <button onclick="document.getElementById('createModal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        <i class="fas fa-plus mr-2"></i> Note de frais / Dépense
+    </button>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="w-full text-left text-sm text-slate-600">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold">
+            <tr>
+                <th class="px-6 py-4">Date</th>
+                <th class="px-6 py-4">Demandeur</th>
+                <th class="px-6 py-4">Description</th>
+                <th class="px-6 py-4">Budget</th>
+                <th class="px-6 py-4">Montant</th>
+                <th class="px-6 py-4">Statut</th>
+                @if (User.IsInRole("Admin") || User.IsInRole("Comptable")) {
+                    <th class="px-6 py-4">Actions</th>
+                }
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var item in Model)
+            {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">@item.Date.ToShortDateString()</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold mr-2">
+                                @item.Utilisateur?.UserName?.Substring(0,1).ToUpper()
+                            </div>
+                            <span>@item.Utilisateur?.UserName</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-slate-800">@item.Description</td>
+                    <td class="px-6 py-4 text-xs text-slate-500">@item.Budget?.Libelle</td>
+                    <td class="px-6 py-4 text-slate-800 font-bold">@item.Montant.ToString("C2")</td>
+                     <td class="px-6 py-4">
+                        @if(item.Statut == SuiviProPlus.Models.Entities.StatutDepense.VALIDEE) {
+                            <span class="text-green-600 bg-green-50 px-2 py-1 rounded-full text-xs border border-green-200">Validée</span>
+                        } else if (item.Statut == SuiviProPlus.Models.Entities.StatutDepense.REFUSEE) {
+                            <span class="text-red-600 bg-red-50 px-2 py-1 rounded-full text-xs border border-red-200">Refusée</span>
+                        } else {
+                            <span class="text-yellow-600 bg-yellow-50 px-2 py-1 rounded-full text-xs border border-yellow-200">En attente</span>
+                        }
+                    </td>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Comptable")) {
+                        <td class="px-6 py-4 flex space-x-2">
+                            @if (item.Statut == SuiviProPlus.Models.Entities.StatutDepense.EN_ATTENTE)
+                            {
+                                <form asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="statut" value="1" /> <!-- Validee -->
+                                    <button type="submit" class="text-green-600 hover:text-green-800" title="Valider">
+                                        <i class="fas fa-check-circle text-lg"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="statut" value="2" /> <!-- Refusee -->
+                                    <button type="submit" class="text-red-600 hover:text-red-800" title="Refuser">
+                                        <i class="fas fa-times-circle text-lg"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Create Modal -->
+<div id="createModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Nouvelle Dépense Pro</h3>
+            <button onclick="document.getElementById('createModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form asp-action="Create" method="post" class="space-y-4">
+            <input type="hidden" name="Type" value="ENTREPRISE" />
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Description</label>
+                <input type="text" name="Description" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Montant</label>
+                <input type="number" step="0.01" name="Montant" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Budget Associé</label>
+                <select name="BudgetId" asp-items="ViewBag.Budgets" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"></select>
+            </div>
+             <div>
+                <label class="block text-sm font-medium text-gray-700">Catégorie</label>
+                <select name="CategorieId" asp-items="ViewBag.Categories" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"></select>
+            </div>
+            <div class="pt-4">
+                <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Soumettre pour validation</button>
+            </div>
+        </form>
+    </div>
+</div>

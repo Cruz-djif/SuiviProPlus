@@ -1,0 +1,72 @@
+@model IEnumerable<SuiviProPlus.Models.Entities.Compte>
+@{
+    ViewData["Title"] = "Mes Comptes";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-slate-800">Mes Comptes</h2>
+    <button onclick="document.getElementById('createModal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        <i class="fas fa-plus mr-2"></i> Ajouter un compte
+    </button>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    @foreach (var item in Model)
+    {
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 rounded-lg @(item.Type == SuiviProPlus.Models.Entities.TypeCompte.BANQUE ? "bg-blue-100 text-blue-600" : item.Type == SuiviProPlus.Models.Entities.TypeCompte.MOBILE_MONEY ? "bg-orange-100 text-orange-600" : "bg-green-100 text-green-600")">
+                    <i class="fas @(item.Type == SuiviProPlus.Models.Entities.TypeCompte.BANQUE ? "fa-university" : item.Type == SuiviProPlus.Models.Entities.TypeCompte.MOBILE_MONEY ? "fa-mobile-alt" : "fa-coins") text-xl"></i>
+                </div>
+                <!-- Delete Button Form -->
+                 <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Supprimer ce compte ?');">
+                     <button type="submit" class="text-slate-400 hover:text-red-500">
+                        <i class="fas fa-trash"></i>
+                     </button>
+                </form>
+            </div>
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase">@item.Nom</p>
+                <h3 class="text-2xl font-bold text-slate-800 mt-1">@item.Solde.ToString("C2")</h3>
+            </div>
+             <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400">
+                Type: @item.Type
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div id="createModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+             <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Nouveau Compte</h3>
+                <button onclick="document.getElementById('createModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form asp-action="Create" method="post" class="space-y-4">
+                <div>
+                   <label class="block text-sm font-medium text-gray-700">Nom du compte</label>
+                   <input type="text" name="Nom" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div>
+                <div>
+                   <label class="block text-sm font-medium text-gray-700">Type</label>
+                   <select name="Type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                       <option value="0">CASH</option>
+                       <option value="1">BANQUE</option>
+                       <option value="2">MOBILE_MONEY</option>
+                   </select>
+                </div>
+                 <div>
+                   <label class="block text-sm font-medium text-gray-700">Solde Initial</label>
+                   <input type="number" step="0.01" name="Solde" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

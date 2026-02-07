@@ -1,0 +1,30 @@
+@model IEnumerable<SuiviProPlus.Models.Entities.Historique>
+@{
+    ViewData["Title"] = "Historique d'activité";
+}
+
+<h2 class="text-2xl font-bold text-slate-800 mb-6">Historique d'activité</h2>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="w-full text-left text-sm text-slate-600">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold">
+            <tr>
+                <th class="px-6 py-4">Date</th>
+                <th class="px-6 py-4">Action</th>
+                <th class="px-6 py-4">Détails</th>
+                <th class="px-6 py-4">Utilisateur</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var item in Model)
+            {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">@item.Date.ToString("g")</td>
+                    <td class="px-6 py-4 font-medium text-slate-800">@item.Action</td>
+                    <td class="px-6 py-4">@item.Details</td>
+                    <td class="px-6 py-4 text-xs text-slate-400">@item.UtilisateurId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,62 @@
+@model List<SuiviProPlus.Controllers.UserWithRolesViewModel>
+@{
+    ViewData["Title"] = "Utilisateurs";
+}
+
+<h2 class="text-2xl font-bold text-slate-800 mb-6">Gestion des Utilisateurs</h2>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="w-full text-left text-sm text-slate-600">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold">
+            <tr>
+                <th class="px-6 py-4">Nom</th>
+                <th class="px-6 py-4">Email</th>
+                <th class="px-6 py-4">Rôles</th>
+                <th class="px-6 py-4">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var user in Model)
+            {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold mr-3">
+                                @user.UserName.Substring(0,1).ToUpper()
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-900">@user.Prenom @user.Nom</p>
+                                <p class="text-xs text-slate-400">@user.UserId</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">@user.Email</td>
+                    <td class="px-6 py-4">
+                        @foreach (var role in user.Roles)
+                        {
+                            <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">@role</span>
+                        }
+                    </td>
+                    <td class="px-6 py-4">
+                        @if (!user.IsValidated) {
+                            <form asp-action="ValidateUser" method="post" class="inline-block">
+                                <input type="hidden" name="userId" value="@user.UserId" />
+                                <button type="submit" class="text-green-600 hover:text-green-800 transition-colors mr-2" title="Valider le compte">
+                                    <i class="fas fa-check"></i> Valider
+                                </button>
+                            </form>
+                        } else {
+                             <span class="text-green-600 font-bold text-xs"><i class="fas fa-check-circle"></i> Validé</span>
+                        }
+                        <button class="text-slate-400 hover:text-blue-600 transition-colors mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-slate-400 hover:text-red-600 transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,70 @@
+@model SuiviProPlus.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscription - Suivi Pro +</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 flex items-center justify-center h-screen font-[Inter]">
+
+    <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-lg shadow-lg">
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-slate-800">Suivi Pro +</h1>
+            <p class="text-slate-500 mt-2">Créer un nouveau compte</p>
+        </div>
+
+        <form asp-action="Register" method="post" class="mt-8 space-y-4">
+            <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm"></div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label asp-for="Nom" class="sr-only">Nom</label>
+                    <input asp-for="Nom" type="text" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Nom">
+                    <span asp-validation-for="Nom" class="text-red-500 text-xs"></span>
+                </div>
+                <div>
+                    <label asp-for="Prenom" class="sr-only">Prénom</label>
+                    <input asp-for="Prenom" type="text" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Prénom">
+                    <span asp-validation-for="Prenom" class="text-red-500 text-xs"></span>
+                </div>
+            </div>
+
+            <div>
+                <label asp-for="Email" class="sr-only">Email</label>
+                <input asp-for="Email" type="email" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Adresse Email">
+                <span asp-validation-for="Email" class="text-red-500 text-xs"></span>
+            </div>
+            
+            <div>
+                <label asp-for="Password" class="sr-only">Mot de passe</label>
+                <input asp-for="Password" type="password" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Mot de passe">
+                <span asp-validation-for="Password" class="text-red-500 text-xs"></span>
+            </div>
+            
+            <div>
+                <label asp-for="ConfirmPassword" class="sr-only">Confirmer</label>
+                <input asp-for="ConfirmPassword" type="password" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Confirmer le mot de passe">
+                <span asp-validation-for="ConfirmPassword" class="text-red-500 text-xs"></span>
+            </div>
+
+            <div>
+                <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors">
+                    S'inscrire
+                </button>
+            </div>
+            
+            <div class="text-center mt-4">
+                 <p class="text-sm text-gray-600">Déjà un compte ? <a asp-action="Login" class="font-medium text-blue-600 hover:text-blue-500">Se connecter</a></p>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
